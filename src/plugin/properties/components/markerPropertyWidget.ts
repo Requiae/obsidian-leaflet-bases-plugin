@@ -51,6 +51,16 @@ class MarkerPropertyWidgetComponent implements PropertyWidgetComponentBase {
 		this.updateChildren();
 	}
 
+	finishPopoverEdit(): void {
+		// Since Obsidian 1.16.2 this function gets called when unloading the component.
+		this.unload();
+	}
+
+	unload(): void {
+		this.unloadChildren();
+		this.containerEl.remove();
+	}
+
 	focus(): void {
 		this.onFocus();
 	}
@@ -85,11 +95,15 @@ class MarkerPropertyWidgetComponent implements PropertyWidgetComponentBase {
 		this.setValue(copy);
 	}
 
-	private updateChildren() {
+	private unloadChildren(): void {
 		this.innerComponents.forEach((component) => component.unload());
 		this.innerComponents = [];
 		this.listComponent.replaceChildren();
 		this.addComponent?.unload();
+	}
+
+	private updateChildren(): void {
+		this.unloadChildren();
 
 		for (const [index, markerObject] of this.value.entries()) {
 			const tagEl = new MarkerValueComponent(this.ctx.app, this.listComponent, markerObject);
